@@ -1,14 +1,16 @@
 {
   "lsp": {
-      "pyright": {
-          "settings": {
-              "python": {
-                  "analysis": {
-                      "typeCheckingMode": "basic"
-                  }
-              }
-          }
+    "basedpyright": {
+      "settings": {
+        "basedpyright.analysis.exclude": [
+          "**/.venv",
+          "**/venv",
+          "**/node_modules",
+          "**/__pycache__",
+          "**/postgres-data"
+        ]
       }
+    }
   },
   "edit_predictions": {
     "provider": "zed"
