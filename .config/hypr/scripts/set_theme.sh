@@ -5,6 +5,7 @@ use_mako=false
 # config dirs
 cf=$HOME/.config
 hypr=$cf/hypr
+source "$hypr/scripts/apply_theme.sh" || exit
 
 themes_dir=$hypr/themes
 modules=$hypr/modules
@@ -18,16 +19,6 @@ mako=$cf/mako
 
 current_theme_path() {
 	echo "$hypr/themes/$1"
-}
-
-set_wallaper() {
-	if [ -f "$hypr/wallpapers/$1.jpg" ]; then
-		wall="$hypr/wallpapers/$1.jpg"
-	else
-		wall="$hypr/wallpapers/$1.png"
-	fi
-	ln -sf "$wall" "$hypr/background.png"
-	swww img "$wall" --transition-type grow
 }
 
 set_alacritty() {
@@ -47,43 +38,23 @@ set_mako() {
 	cp "$default" "$config"
 	cat "$file" >>"$config"
 }
-set_swaync() {
-	swaync_style=$cf/swaync/style.css
-	sed -i "s/hypr\/theme.*/hypr\/themes\/$1\/waybar.css\";/" "$swaync_style"
-}
-
 set_rofi() {
 	ctp=$(current_theme_path "$1")
 	file=$ctp/rofi.rasi
 	ln -sf "$file" "$rofi/theme.rasi"
 	ln -sf "$file" "$HOME/.config/rofi/theme.rasi"
 }
-set_waybar() {
-	ctp=$(current_theme_path "$1")
-	file=$ctp/waybar.css
-	ln -sf "$file" "$HOME/.config/waybar/theme.css"
-	pkill waybar
-	waybar &
-}
-set_hypr() {
-	sed -i "s/theme =.*/theme = $1/" "$hypr/hyprlock.conf"
-	sed -i "s/theme =.*/theme = $1/" "$hypr/hyprland.conf"
-}
-
 set_theme() {
-	set_swaync "$1"
+	apply_hypr_theme "$1" || return
 #	set_alacritty "$1"
 	set_fish "$1"
-	set_mako "$1"
+	if $use_mako; then
+		set_mako "$1"
+	fi
 	set_rofi "$1"
-	set_waybar "$1"
-	set_hypr "$1"
-	hyprctl reload
-	set_wallaper "$1"
+	apply_desktop_palette "$themes_dir/$1/waybar.css" || return
 	if $use_mako; then
 		makoctl reload
-	else
-		pkill swaync && swaync &
 	fi
 	notify-send -t 3000 "Theme" "Set to $1"
 }
@@ -94,7 +65,7 @@ check_themes_exist() {
 		exit 1
 	fi
 
-	if [ ! -d "$themes_dir/$1" ]; then
+	if [[ ! "$1" =~ ^[a-zA-Z0-9_-]+$ ]] || [ ! -d "$themes_dir/$1" ] || [ ! -f "$themes_dir/$1.conf" ]; then
 		echo
 		echo "Theme not found"
 		echo
@@ -143,6 +114,7 @@ echo_dirs() {
 
 if [ -z "$1" ]; then
 	echo_help
+	exit 0
 fi
 
 if [ "$1" == "rofi" ]; then

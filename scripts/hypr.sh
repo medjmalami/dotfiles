@@ -1,19 +1,10 @@
 #!/usr/bin/env bash
 
-choice=$1
-case $choice in
+case $1 in
 "blur")
-  if [[ $(hyprctl getoption decoration:blur:enabled -j | jq '.int') -eq 1 ]]; then
-    hyprctl keyword decoration:blur:enabled false
-  else
-    hyprctl keyword decoration:blur:enabled true
-  fi
+  hyprctl eval 'hl.config({ decoration = { blur = { enabled = not hl.get_config("decoration.blur.enabled") } } })'
   ;;
 "animations")
-  if [[ $(hyprctl getoption animations:enabled -j | jq '.int') -eq 1 ]]; then
-    hyprctl keyword animations:enabled false
-  else
-    hyprctl keyword animations:enabled true
-  fi
+  hyprctl eval 'hl.config({ animations = { enabled = not hl.get_config("animations.enabled") } })'
   ;;
 esac

@@ -1,4 +1,3 @@
-function bluroff --wraps='hyprctl keyword decoration:blur:enabled false' --description 'alias bluroff hyprctl keyword decoration:blur:enabled false'
-  hyprctl keyword decoration:blur:enabled false $argv
-        
+function bluroff --description 'Disable Hyprland blur'
+    hyprctl eval 'hl.config({ decoration = { blur = { enabled = false } } })'
 end

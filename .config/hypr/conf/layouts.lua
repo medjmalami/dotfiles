@@ -10,7 +10,6 @@ hl.config({
         smart_split = false,
         smart_resizing = true,
         permanent_direction_override = false,
-        special_scale_factor = 0.8,
         split_width_multiplier = 1.0,
         --no_gaps_when_only = false
         use_active_for_splits = true,
@@ -19,8 +18,6 @@ hl.config({
     master = {
         --enable adding additional master windows in a horizontal split style
         allow_small_split = false,
-        --(0.0 - 1.0) the scale of the special workspace windows
-        special_scale_factor = 0.9,
         --	(0.0 - 1.0) master split factor, the ratio of master split
         mfact = 0.5,
         --whether a newly open window should replace the master or join the slaves.
@@ -39,3 +36,6 @@ hl.config({
         drop_at_cursor = true,
     },
 })
+
+-- Approximate the former 90% master inset on the configured 1920x1080 outputs.
+hl.workspace_rule({ workspace = "s[true]", gaps_out = { top = 54, right = 96, bottom = 54, left = 96 } })

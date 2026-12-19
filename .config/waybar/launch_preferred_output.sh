@@ -45,8 +45,10 @@ write_runtime_config() {
   local output_name="$1"
 
   python3 - "$CONFIG_PATH" "$RUNTIME_CONFIG" "$output_name" <<'PY'
+import json
 from pathlib import Path
 import sys
+import tempfile
 
 source = Path(sys.argv[1])
 destination = Path(sys.argv[2])
@@ -57,10 +59,12 @@ start = text.find("{")
 if start == -1:
     raise SystemExit("Invalid Waybar config: missing top-level object")
 
-injected = f'\n  "output": ["{output_name}"],'
+injected = f'\n  "output": {json.dumps([output_name])},'
 updated = text[: start + 1] + injected + text[start + 1 :]
 
-destination.write_text(updated, encoding="utf-8")
+with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=destination.parent, delete=False) as temp:
+    temp.write(updated)
+Path(temp.name).replace(destination)
 PY
 }
 
@@ -68,6 +72,16 @@ restart_waybar() {
   pkill -x waybar >/dev/null 2>&1 || true
   waybar -c "$RUNTIME_CONFIG" >/dev/null 2>&1 &
 }
+
+if [[ "${1:-}" == "--once" ]]; then
+  output="$(pick_output)"
+  if [[ -z "$output" ]]; then
+    printf 'No active Hyprland output found\n' >&2
+    exit 1
+  fi
+  write_runtime_config "$output" && restart_waybar
+  exit "$?"
+fi
 
 current_output=""
 

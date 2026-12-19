@@ -24,19 +24,16 @@ end
 
 # Hyprland Only
 function getWorkspaceId
-    set appName $argv[1]
-    set client (hyprctl clients -j | jq ".[] | select(.initialClass == \"$appName\") | .workspace.id")
-    if test -n "$client"
-        echo $client
-    else
-        echo 9 # Return 9 to indicate that the application is not running in any workspace
-    end
+    hyprctl clients -j | jq --arg app "$argv[1]" 'first(.[] | select(.initialClass == $app) | .workspace.id | numbers)'
 end
 
 function handleWarp
-    hyprctl dispatch focuswindow "dev.warp.Warp"
-    hyprctl dispatch togglefloating "dev.warp.Warp"
-    hyprctl dispatch movetoworkspace 1
+    hyprctl eval '
+        local warp = "class:^dev[.]warp[.]Warp$"
+        hl.dispatch(hl.dsp.focus({ window = warp }))
+        hl.dispatch(hl.dsp.window.float({ window = warp, action = "toggle" }))
+        hl.dispatch(hl.dsp.window.move({ window = warp, workspace = 1 }))
+    '
 end
 
 function run_electron
@@ -47,28 +44,24 @@ function run_electron
     end
 end
 
-function getAccentColor
-  set themedir "$HOME/.config/hypr/themes"
-  set themefile "$themedir/$theme.conf"
-  set accentname (less "$themefile" | rg accent | awk '{print $3}' | sed 's/\$//')
-  set accentcolor (less "$themefile" | rg "$accentname = " | awk '{print $3}')
-  echo $accentcolor
-end
-
 switch $arg
     # Hyprland Only
     case firefox
         if isRunning firefox
-            hyprctl dispatch workspace (getWorkspaceId "firefox")
+            set -l workspace (getWorkspaceId firefox)
+            if test -z "$workspace"
+                set workspace 9
+            end
+            hyprctl dispatch "hl.dsp.focus({ workspace = $workspace })"
         else
             firefox
         end
 
     case browser
         if pgrep brave >/dev/null
-            set browserClient (hyprctl clients -j | jq ".[] | select(.initialClass == \"Brave-browser\") | .workspace.id")
-            if test -n "$browserClient"
-                hyprctl dispatch workspace $browserClient
+            set -l workspace (getWorkspaceId Brave-browser)
+            if test -n "$workspace"
+                hyprctl dispatch "hl.dsp.focus({ workspace = $workspace })"
             end
         else
             brave
@@ -156,11 +149,11 @@ switch $arg
             end
             handleWarp
         else
-            hyprctl dispatch focuswindow "dev.warp.Warp"
+            hyprctl dispatch 'hl.dsp.focus({ window = "class:^dev[.]warp[.]Warp$" })'
         end
 
     case hypr_launch
-        hyprctl keyword general:col.active_border "rgba(bada55ff) rgba(1a1b26ff)"
+        hyprctl eval 'hl.config({ general = { col = { active_border = "rgba(bada55ff) rgba(1a1b26ff)" } } })'
     case hypr_reset
         if test (pgrep ags)
             notify-send Hyprland "Resetting Hyprland"
@@ -175,8 +168,7 @@ switch $arg
                     ags -r "(await import('file://$HOME/.config/ags/js/settings/theme.js')).setTheme('idx')"
             end
         end
-            set accentcolor (getAccentColor)
-                hyprctl keyword general:col.active_border "$accentcolor"
+        hyprctl eval 'require("conf.theme").restore_border()'
     case hypr_windowmode
-        hyprctl keyword general:col.active_border "rgba(FA7A55ff) rgba(00000000) rgba(FA7A55ff) rgba(00000000)"
+        hyprctl eval 'hl.config({ general = { col = { active_border = "rgba(FA7A55ff) rgba(00000000) rgba(FA7A55ff) rgba(00000000)" } } })'
 end

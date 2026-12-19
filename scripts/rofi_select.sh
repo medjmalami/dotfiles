@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 
-options=" Theme \n Waybar \n Tmux \n Ags \n rofi \n icons "
-selected=$(echo -e "$options" | rofi -dmenu -i -p "Select Option")
+options=(" Theme " " Waybar " " Tmux " " Ags " " rofi ")
+icons="$HOME/Documents/nerdfont.txt"
+if [[ -r "$icons" ]]; then
+  options+=(" icons ")
+fi
+selected=$(printf '%s\n' "${options[@]}" | rofi -dmenu -i -no-custom -p "Select Option") || exit "$?"
 
 case $selected in
 " Theme ")
@@ -26,6 +30,7 @@ case $selected in
   "$HOME/scripts/rofi_tmux.sh"
   ;;
 " icons ")
-  bat "$HOME/Documents/nerdfont.txt" | rofi -dmenu -i | awk '{print $1}' | wl-copy
+  icon=$(rofi -dmenu -i -no-custom <"$icons") || exit "$?"
+  printf '%s\n' "$icon" | awk '{print $1}' | wl-copy
   ;;
 esac

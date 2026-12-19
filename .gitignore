@@ -1,5 +1,6 @@
 .config/fish/.cache
 .config/fish/env.fish
 .config/fish/fish_variables
+.config/hypr/background.png
 .config/pgcli/history
 .config/pgcli/log
