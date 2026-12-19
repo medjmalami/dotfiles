@@ -121,7 +121,7 @@ max_duration_secs = 60
 # Options: tiny, tiny.en, base, base.en, small, small.en, medium, medium.en, large-v3, large-v3-turbo
 # .en models are English-only but faster and more accurate for English
 # Or provide absolute path to a custom .bin model file
-model = "base.en"
+model = "small.en"
 
 # Language for transcription
 # Use "en" for English, "auto" for auto-detection
@@ -137,7 +137,7 @@ translate = false
 # Load model on-demand when recording starts (true) or keep loaded (false)
 # When true, model is loaded when recording starts and unloaded after transcription
 # When false, model is kept in memory for faster response times (default)
-on_demand_loading = false
+on_demand_loading = true
 
 # GPU memory isolation mode
 # Enable on laptops with hybrid graphics to let dGPU sleep between transcriptions.
