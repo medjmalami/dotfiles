@@ -5,18 +5,33 @@
 --exec-once = megasync
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("~/.config/hypr/xdg-portal-hyprland")
+    hl.exec_cmd("~/.config/hypr/conf/xdg-portal-hyprland.sh")
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("sleep 1 && awww img ~/.config/hypr/wallpapers/tokyonight.jpg --transition-type grow")
+    hl.exec_cmd([[
+        background="$HOME/.config/hypr/background.png"
+        wallpaper="$background"
+        if [ ! -f "$background" ]; then
+            wallpaper="$HOME/.config/hypr/wallpapers/tokyonight.jpg"
+            ln -sfnT "$wallpaper" "$background" || exit 1
+        fi
+        wallpaper=$(readlink -f -- "$wallpaper") || exit 1
+        for attempt in 1 2 3 4 5; do
+            if awww query >/dev/null 2>&1; then
+                exec awww img "$wallpaper" --transition-type grow
+            fi
+            sleep 1
+        done
+        exec awww img "$wallpaper" --transition-type grow
+    ]])
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("~/.config/waybar/launch_preferred_output.sh")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
-    hl.exec_cmd("exec xrdb -load ~/.Xresources")
-    hl.exec_cmd("wl-paste -t text --watch clipman store")
-    hl.exec_cmd("wl-clipboard-history -t")
+    hl.exec_cmd('if command -v xrdb >/dev/null && [ -f "$HOME/.Xresources" ]; then exec xrdb -load "$HOME/.Xresources"; fi')
+    hl.exec_cmd("if command -v clipman >/dev/null; then exec wl-paste -t text --watch clipman store; fi")
+    hl.exec_cmd("if command -v wl-clipboard-history >/dev/null; then exec wl-clipboard-history -t; fi")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("sh ~/.config/hypr/conf/startup.sh")
 end)
