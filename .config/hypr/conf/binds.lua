@@ -31,6 +31,7 @@ hl.bind("print", hl.dsp.exec_cmd("hyprshot -m output"))
 hl.bind("CTRL + print", hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind("SHIFT + print", hl.dsp.exec_cmd("hyprshot -m window"))
 hl.bind("SUPER + x", hl.dsp.exec_cmd("wl-kbptr"))
+hl.bind("code:66", hl.dsp.exec_cmd("voxtype record toggle"))
 
 -- ── Session ──────────────────────────────────────────────────────────
 hl.bind("SUPER + Q", hl.dsp.window.close())
