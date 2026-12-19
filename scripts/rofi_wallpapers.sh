@@ -1,26 +1,25 @@
 #!/usr/bin/env bash
 
-wallDir="$HOME/Pictures/wallpapers"
-wallpapers=$(find "$wallDir" -type f \( -iname "*.gif" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) -print | sort)
-echo "got $(echo "$wallpapers" | wc -l) wallpapers"
+wallpaper_dirs=("$HOME/.config/hypr/wallpapers")
+if [[ -d "$HOME/Pictures/wallpapers" ]]; then
+  wallpaper_dirs+=("$HOME/Pictures/wallpapers")
+fi
 
-r_override="element{border-radius:2px;} listview{columns:3;spacing:4px;} element{padding:0px;orientation:horizontal;} element-icon{size:30px;border-radius:0px;} element-text{padding:20px;}"
+mapfile -d '' -t wallpapers < <(
+  find "${wallpaper_dirs[@]}" -type f \( -iname '*.gif' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -print0 |
+    sort -z
+)
+if (( ${#wallpapers[@]} == 0 )); then
+  printf 'No wallpapers found\n' >&2
+  exit 1
+fi
 
-echo "running rofi.."
-chosen = echo $wallpapers | while read rfile
-do
-    echo -en "$rfile\x00icon\x1f${cacheDir}/${gtkTheme}/${rfile}\n"
-done | rofi -dmenu -theme-str "${r_override}" -config "${RofiConf}" -select "${currentWall}")
+selected=$(
+  for wallpaper in "${wallpapers[@]}"; do
+    printf '%s\0icon\x1f%s\n' "${wallpaper##*/}" "$wallpaper"
+  done | rofi -dmenu -i -show-icons -no-custom -format i -p Wallpaper -config "$HOME/.config/rofi/config.rasi"
+) || exit "$?"
 
-# chosen_wallpaper=$(rofi -dmenu -show-icons -theme-str "$r_override" \
-# 	-format d:p \
-# 	-columns 3 \
-# 	<<<$(for wallpaper in $wallpapers; do
-# 		preview_path="/tmp/rofi_wallpaper_preview_$(basename "$wallpaper").png"
-# 		convert -resize 150x100 "$wallpaper" "$preview_path"
-# 		echo " $(basename "$wallpaper")\x00icon\x1f$preview_path"
-# 	done))
-#
-# rm -f /tmp/rofi_wallpaper_preview_*
-
-# echo "$wallpapers" | rofi -dmenu -show-icons -theme-str "${r_override}" -i -p "Wallpapers"
+if [[ "$selected" =~ ^[0-9]+$ ]] && (( selected < ${#wallpapers[@]} )); then
+  "$(dirname -- "${BASH_SOURCE[0]}")/set_wallpaper.sh" "${wallpapers[selected]}"
+fi

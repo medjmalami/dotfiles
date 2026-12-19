@@ -4,15 +4,17 @@
 
 /* ── 1. Palette & Globals (Using @define-color) ──────────────────── */
 
-@define-color theme_fg rgba(248, 248, 252, 0.98);
+@import "../waybar/theme.css";
+
+@define-color theme_fg alpha(@foreground, 0.98);
 /* Primary Text */
 @define-color theme_fg_secondary rgba(215, 220, 225, 0.78);
 /* Secondary Text */
-@define-color theme_bg rgba(22, 22, 28, 0.90);
+@define-color theme_bg alpha(@background, 0.90);
 /* Panel/Background */
-@define-color popup_bg rgba(20, 25, 25, 0.92);
+@define-color popup_bg alpha(@background1, 0.92);
 /* Floating Notification Background */
-@define-color module_bg rgba(20, 20, 20, 0.85);
+@define-color module_bg alpha(@background2, 0.85);
 /* Default Module Background */
 @define-color module_hover_bg rgba(210, 215, 225, 0.45);
 /* Module Hover */
@@ -20,9 +22,9 @@
 /* Button Default */
 @define-color button_hover_bg rgba(150, 155, 165, 0.40);
 /* Button Hover */
-@define-color accent_color rgba(10, 132, 255, 0.8);
+@define-color accent_color alpha(@accent, 0.8);
 /* Accent Active */
-@define-color accent_color_hover #198de5;
+@define-color accent_color_hover shade(@accent, 1.1);
 /* Accent Hover */
 @define-color border_light rgba(255, 255, 255, 0.18);
 @define-color border_dark rgba(0, 0, 0, 0.06);
