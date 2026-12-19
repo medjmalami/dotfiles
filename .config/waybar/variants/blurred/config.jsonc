@@ -22,6 +22,7 @@
       "custom/swaync"
     ],
     "modules-right": [
+      "custom/voxtype",
       "privacy",
       "pulseaudio",
       "backlight",
